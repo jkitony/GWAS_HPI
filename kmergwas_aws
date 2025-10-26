@@ -1,0 +1,55 @@
+Test workflow
+aws s3 cp sbic_phytozome_v5.fasta s3://salk-tm-dev/Sbic/FASTQ_reads/
+aws s3 cp sbic_phytozome_v5.gff3 s3://salk-tm-dev/Sbic/FASTQ_reads/
+aws s3 cp sbic_phytozome_v5.bed s3://salk-tm-dev/Sbic/FASTQ_reads/
+
+/data1/jkitony/my_workflows/snake_variants/snake_variants/configs
+
+nohup snakemake salk-tm-dev/Sbic/FASTQ_reads/sbic_kmergwas.v1.freebayes.filt.plink.mds.tsv \
+ salk-tm-dev/Sbic/FASTQ_reads/sbic_kmergwas.v1.freebayes.filt.bcf.stats --cores "all" -j 5 \
+ --use-conda --tibanna --configfile configs/sbic_kmergwas.json --default-remote-prefix salk-tm-dev/Sbic/FASTQ_reads/ \
+ --default-resources mem_mb=30000 disk_mb=500000 --tibanna-config root_ebs_size=32 \
+ log_bucket=salk-tm-logs run_name=sbic_kmergwas > logs/test_kmergwas 2>&1 &
+
+##################################################################################################################
+
+(snake) [ jkitony@10.7.30.227:/data1/jkitony/my_workflows/snake_kmergwas ]$
+├── Snakefile_kmers
+├── bin/
+│   └── kmers_add_strand_information   <-- you put this here once, locally
+├── configs/
+│   └── sbic_kmercount.json
+├── schema/
+│   └── kmercount.schema.json
+├── envs/
+│   └── kmers.yml
+
+
+
+conda activate snake  # the env that has snakemake + tibanna plugin
+mkdir -p logs
+nohup snakemake   \
+--snakefile Snakefile_kmers   \
+--configfile configs/sbic_kmercount.json   \
+--use-conda   --tibanna   \
+--default-remote-prefix salk-tm-dev/Sbic/FASTQ_reads/   \
+--default-resources mem_mb=30000 disk_mb=500000   \
+--tibanna-config root_ebs_size=32 log_bucket=salk-tm-logs run_name=sbic_kmercount   \
+--cores "all"   -j 10 > logs/Test10kmerPAVtable_102525.staged2.log 2>&1 &
+
+
+nohup snakemake \
+  --snakefile /data1/jkitony/my_workflows/snake_kmergwas/Snakefile_kmers \
+  --configfile /data1/jkitony/my_workflows/snake_kmergwas/configs/sbic_kmercount.json \
+  --use-conda \
+  --tibanna \
+  --default-remote-prefix salk-tm-dev/Sbic/FASTQ_reads/ \
+  --default-resources mem_mb=30000 disk_mb=500000 \
+  --tibanna-config root_ebs_size=32 log_bucket=salk-tm-logs run_name=sbic_kmerPAV \
+  --cores all \
+  -j 10  > logs/Test10kmerPAVtable_102525.pav1.log 2>&1 &
+
+
+  --forceall \
+  --dryrun
+
